@@ -1,0 +1,4 @@
+dist
+docs/legacy
+apps/api/drizzle
+package-lock.json

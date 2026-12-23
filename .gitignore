@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+# Exportação pessoal do vocabulário (Fase 4)
+/import/

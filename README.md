@@ -1,0 +1,138 @@
+# Deutsch lesen & hören
+
+App para estudar alemão lendo e ouvindo textos gerados por IA no seu nível.
+
+| Pasta             | O que é                                     | Produção |
+| ----------------- | ------------------------------------------- | -------- |
+| `apps/web`        | React + Vite                                | Vercel   |
+| `apps/api`        | Fastify + Drizzle                           | Render   |
+| `packages/shared` | Tipos e schemas Zod usados pelos dois lados | –        |
+
+O banco é Postgres: container local no desenvolvimento, Neon em produção. O plano e as decisões estão
+em [docs/plano.md](docs/plano.md), e o protótipo original em `docs/legacy/index.html`.
+
+## Rodar localmente
+
+**Pré-requisitos:** Docker com Compose. Para rodar testes e gerar migrations fora do container, também
+Node 24.
+
+1. Crie os arquivos de ambiente:
+
+   ```sh
+   cp apps/api/.env.example apps/api/.env
+   cp apps/web/.env.example apps/web/.env
+   ```
+
+2. Preencha `APP_TOKEN` em `apps/api/.env`. O próprio arquivo mostra como gerar um.
+3. Suba tudo:
+
+   ```sh
+   docker compose up --build
+   ```
+
+4. Abra <http://localhost:5173> e cole o mesmo token.
+
+| Serviço | Endereço no seu computador                                    |
+| ------- | ------------------------------------------------------------- |
+| web     | <http://localhost:5173>                                       |
+| api     | <http://localhost:3001/health>                                |
+| db      | `localhost:5433`, com usuário, senha e banco iguais a `lesen` |
+
+O código é montado como volume: salvar um arquivo recarrega o serviço. Mudanças em `package.json`
+exigem reconstruir as imagens e renovar os volumes de dependências:
+
+```sh
+docker compose up --build -V
+```
+
+Mudanças no `.env` exigem `docker compose up -d` para recriar o container.
+
+### Logs e parada
+
+```sh
+docker compose logs -f          # todos os serviços
+docker compose logs -f api      # só a API
+docker compose down             # para tudo e mantém o banco
+docker compose down -v          # para tudo e APAGA o banco local
+```
+
+### Migrations
+
+A API aplica as migrations pendentes ao iniciar, antes de abrir a porta. Se uma falhar, ela não sobe.
+
+Para mudar o banco, edite `apps/api/src/db/schema.ts` e gere o SQL no seu computador (depois de
+`npm install`):
+
+```sh
+npm run db:generate
+```
+
+Revise e commite o arquivo criado em `apps/api/drizzle`. Para aplicar sem reiniciar a API:
+
+```sh
+docker compose exec api npm run db:migrate
+```
+
+### Usar uma branch do Neon no lugar do banco local
+
+1. No painel do Neon, crie uma branch de desenvolvimento a partir da principal.
+2. Em `apps/api/.env`, ponha a connection string _pooled_ em `DATABASE_URL` e a _direta_ em
+   `DATABASE_URL_DIRECT`.
+3. Rode `docker compose up -d`.
+
+Nada muda no código. O container `db` continua no ar, só que sem uso. Para voltar, restaure os valores
+do `.env.example`, inclusive `DATABASE_URL_DIRECT` vazio; senão as migrations continuam indo para o
+Neon.
+
+### Verificações
+
+```sh
+npm install
+npm test
+npm run typecheck
+npm run lint
+```
+
+## Deploy
+
+### O que muda entre local e produção
+
+| Configuração          | Local                        | Produção                              | Onde definir |
+| --------------------- | ---------------------------- | ------------------------------------- | ------------ |
+| `DATABASE_URL`        | Postgres do Compose          | Neon, string _pooled_                 | Render       |
+| `DATABASE_URL_DIRECT` | vazio                        | Neon, string _direta_                 | Render       |
+| `APP_TOKEN`           | um token de desenvolvimento  | outro token, só de produção           | Render       |
+| `WEB_ORIGINS`         | `http://localhost:5173`      | `https://seu-app.vercel.app`          | Render       |
+| `PORT`                | `3001`                       | definida pelo Render                  | –            |
+| `VITE_API_URL`        | `http://localhost:3001`      | `https://sua-api.onrender.com`        | Vercel       |
+| Execução da API       | estágio `dev` do Dockerfile  | estágio `production` do mesmo arquivo | –            |
+| Execução do front     | servidor do Vite (container) | build nativo da Vercel                | –            |
+
+### Checklist
+
+**1. Neon**
+
+- [ ] Criar o projeto, de preferência numa região próxima à do Render.
+- [ ] Copiar as duas connection strings: _pooled_ e _direta_.
+
+**2. Render** (Web Service)
+
+- [ ] Conectar o repositório e escolher o runtime **Docker**.
+- [ ] Dockerfile Path: `apps/api/Dockerfile`. Docker Build Context: a raiz (`.`).
+- [ ] Health Check Path: `/health`.
+- [ ] Definir `DATABASE_URL`, `DATABASE_URL_DIRECT`, `APP_TOKEN` e `WEB_ORIGINS`.
+- [ ] Conferir se `https://sua-api.onrender.com/health` responde `{"status":"ok"}`.
+
+**3. Vercel**
+
+- [ ] Importar o repositório com Root Directory `apps/web` e o preset Vite.
+- [ ] Manter ativa a inclusão de arquivos fora do Root Directory, necessária para `packages/shared`.
+- [ ] Definir `VITE_API_URL`. O valor entra no build, então mudá-lo exige novo deploy.
+
+**4. Conferência final**
+
+- [ ] Pôr o endereço definitivo da Vercel em `WEB_ORIGINS` no Render.
+- [ ] Abrir o site, colar o token de produção e ver "Conectado ao servidor".
+
+Os endereços de preview da Vercel não estão no CORS, então só o domínio definitivo fala com a API. No
+plano gratuito, o Render hiberna após 15 minutos sem uso e leva cerca de um minuto para acordar.

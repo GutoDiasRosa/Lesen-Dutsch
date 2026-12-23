@@ -1,0 +1,61 @@
+name: lesen-deutsch
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lesen
+      POSTGRES_PASSWORD: lesen
+      POSTGRES_DB: lesen
+    ports:
+      # 5433 no host, para não colidir com um Postgres já instalado na máquina.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lesen -d lesen"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    env_file: apps/api/.env
+    environment:
+      # Volumes do Windows e do macOS nem sempre avisam o container das mudanças.
+      CHOKIDAR_USEPOLLING: "true"
+      PORT: "3001"
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./packages/shared:/app/packages/shared
+      # Preserva as dependências Linux da imagem, sem misturar com as do host.
+      - /app/apps/api/node_modules
+      - /app/packages/shared/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    env_file: apps/web/.env
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./packages/shared:/app/packages/shared
+      - /app/apps/web/node_modules
+      - /app/packages/shared/node_modules
+    depends_on:
+      - api
+
+volumes:
+  db-data:

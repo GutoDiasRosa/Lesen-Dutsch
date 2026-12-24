@@ -86,7 +86,7 @@ export function VocabPane({ token }: { token: string }) {
   const hasLearning = vocab.items.some((w) => w.status === "learning");
 
   return (
-    <section className="vocab" role="tabpanel" aria-labelledby="tab-vocab">
+    <section className="vocab" role="tabpanel" id="panel-vocab" aria-labelledby="tab-vocab">
       <div className="vh">
         <h2>Seu vocabulário</h2>
         <div className="vactions">

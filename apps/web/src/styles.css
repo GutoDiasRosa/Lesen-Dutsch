@@ -266,6 +266,7 @@ select {
   width: 20px;
   height: 20px;
   min-height: 0;
+  flex: none; /* não encolhe quando o rótulo quebra linha */
   accent-color: var(--ink);
 }
 
@@ -976,4 +977,12 @@ label.btn:focus-within {
 }
 .slist b.err {
   color: var(--bad);
+}
+
+/* Atalhos de teclado não servem em tela de toque sem teclado. */
+@media (pointer: coarse) and (hover: none) {
+  .keys,
+  .kbd {
+    display: none;
+  }
 }

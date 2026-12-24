@@ -36,7 +36,7 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
   };
 
   return (
-    <section className="read" role="tabpanel" aria-labelledby="tab-read">
+    <section className="read" role="tabpanel" id="panel-read" aria-labelledby="tab-read">
       <div className="tools">
         <select
           aria-label="Voz"
@@ -114,6 +114,8 @@ interface Tip {
   token: number;
   pinned: boolean;
   anchor: HTMLElement;
+  /** Fixado pelo teclado: o foco entra na caixa. */
+  keyboard?: boolean;
 }
 
 interface TextViewProps {
@@ -134,16 +136,25 @@ function TextView({ text, reader, current, speech, vocab, onMark }: TextViewProp
 
   useEffect(() => {
     if (current === null) return;
-    document
-      .getElementById(`s${current}`)
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    document.getElementById(`s${current}`)?.scrollIntoView({
+      block: "nearest",
+      // Quem pediu menos movimento no sistema rola direto, sem animação.
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   }, [current]);
 
   // Fecha o tooltip com Esc, rolagem ou clique fora (quando fixo).
   useEffect(() => {
     if (!tip) return;
     const close = () => setTip(null);
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Com o foco dentro da caixa, devolve-o ao trecho para não perdê-lo.
+      if (document.getElementById(TOOLTIP_ID)?.contains(document.activeElement)) {
+        tip.anchor.focus({ preventScroll: true });
+      }
+      close();
+    };
     const onClick = (e: globalThis.MouseEvent) => {
       const target = e.target instanceof Element ? e.target : null;
       if (tip.pinned && !target?.closest(`.tk, #${TOOLTIP_ID}`)) close();
@@ -164,8 +175,14 @@ function TextView({ text, reader, current, speech, vocab, onMark }: TextViewProp
   const leave = () => {
     if (!tip?.pinned) setTip(null);
   };
-  const pin = (anchor: HTMLElement, sentence: number, token: number, word: string) => {
-    setTip({ sentence, token, pinned: true, anchor });
+  const pin = (
+    anchor: HTMLElement,
+    sentence: number,
+    token: number,
+    word: string,
+    keyboard = false,
+  ) => {
+    setTip({ sentence, token, pinned: true, anchor, keyboard });
     reader?.say(word, { ...speech, rate: Math.max(0.7, speech.rate * 0.9) });
   };
 
@@ -220,7 +237,7 @@ function TextView({ text, reader, current, speech, vocab, onMark }: TextViewProp
                 const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
                   if (e.key !== "Enter" && e.key !== " ") return;
                   e.preventDefault();
-                  pin(e.currentTarget, si, ti, seg.text);
+                  pin(e.currentTarget, si, ti, seg.text, true);
                 };
                 return (
                   <span
@@ -253,11 +270,17 @@ function TextView({ text, reader, current, speech, vocab, onMark }: TextViewProp
 
       {tip && tipSentence && tipToken && (
         <Tooltip
+          key={`${tip.sentence}-${tip.token}`}
           info={tokenInfo(tipToken, tipSentence.tokens)}
           anchor={tip.anchor}
           pinned={tip.pinned}
           status={vocab.get(tokenKey(tipToken))?.status ?? null}
           onMark={(status) => onMark(tipToken, tipSentence, status)}
+          focusInside={!!tip.keyboard}
+          onClose={() => {
+            tip.anchor.focus({ preventScroll: true });
+            setTip(null);
+          }}
         />
       )}
     </>

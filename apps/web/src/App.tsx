@@ -1,4 +1,5 @@
 import { isDue, type TextList as TextListData } from "@lesen/shared";
+import type { KeyboardEvent } from "react";
 import { DictationPane } from "./components/DictationPane.tsx";
 import { Generator } from "./components/Generator.tsx";
 import { ReadPane } from "./components/ReadPane.tsx";
@@ -119,15 +120,36 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
     texts: data.items.length,
   };
 
+  // Padrão de abas da WAI-ARIA: setas, Home e End mudam de aba e levam o foco junto.
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = TABS.findIndex((t) => t.id === tab);
+    const to: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const index = to[e.key];
+    if (index === undefined) return;
+    e.preventDefault();
+    const next = TABS[(index + TABS.length) % TABS.length];
+    if (!next) return;
+    setPrefs({ tab: next.id });
+    document.getElementById(`tab-${next.id}`)?.focus();
+  };
+
   return (
     <main className="wrap">
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" aria-label="Seções" onKeyDown={onTabKey}>
         {TABS.map((t) => (
           <button
             key={t.id}
             id={`tab-${t.id}`}
             role="tab"
             aria-selected={tab === t.id}
+            aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
+            // Só a aba ativa entra na ordem do Tab; as setas trocam de aba.
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setPrefs({ tab: t.id })}
           >
             {t.label}

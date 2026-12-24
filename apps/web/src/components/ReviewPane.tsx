@@ -56,7 +56,7 @@ export function ReviewPane({ token }: { token: string }) {
     );
 
   return (
-    <section className="review" role="tabpanel" aria-labelledby="tab-review">
+    <section className="review" role="tabpanel" id="panel-review" aria-labelledby="tab-review">
       <h2>Revisar palavras</h2>
       {vocab.isPending ? (
         <p role="status">Carregando seu vocabulário…</p>

@@ -10,7 +10,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
 
 export function TextList({ items, openId }: { items: TextSummary[]; openId: string | undefined }) {
   return (
-    <section className="texts" role="tabpanel" aria-labelledby="tab-texts">
+    <section className="texts" role="tabpanel" id="panel-texts" aria-labelledby="tab-texts">
       <h2>Seus textos</h2>
       <p className="note">Clique num texto para abri-lo de novo na aba Ler e ouvir.</p>
       <ul>

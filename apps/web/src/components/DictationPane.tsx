@@ -31,7 +31,8 @@ export function DictationPane({ token, textId }: { token: string; textId: string
     (round.isError && !isUnauthorized(round.error));
 
   return (
-    <section className="dict" role="tabpanel" aria-labelledby="tab-dict">
+    <section className="dict" role="tabpanel" id="panel-dict" aria-labelledby="tab-dict">
+      <h2 className="sr">Ditado</h2>
       {failed ? (
         <div role="alert">
           <p className="err">Não consegui abrir o ditado deste texto.</p>
@@ -177,7 +178,8 @@ function Dictation({ token, text, round, roundId }: DictationProps) {
         </span>
       </div>
       <label htmlFor="answer" className="note">
-        Escreva o que ouviu. Enter confere; Ctrl+Espaço repete.
+        Escreva o que ouviu.
+        <span className="keys"> Enter confere; Ctrl+Espaço repete.</span>
       </label>
       <textarea
         id="answer"
@@ -186,6 +188,7 @@ function Dictation({ token, text, round, roundId }: DictationProps) {
         spellCheck={false}
         autoComplete="off"
         autoCapitalize="off"
+        enterKeyHint="done"
         placeholder="Schreib hier, was du hörst…"
         value={attempt ? (attempt.revealed ? "" : attempt.answer) : answer}
         readOnly={!!attempt}

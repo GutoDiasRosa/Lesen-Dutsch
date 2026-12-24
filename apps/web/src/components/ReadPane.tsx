@@ -1,10 +1,12 @@
-import type { TextDetail } from "@lesen/shared";
+import type { Sentence, TextDetail, Token, VocabStatus, VocabWord } from "@lesen/shared";
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { isUnauthorized } from "../lib/api.ts";
 import { RATE_MAX, RATE_MIN, setPrefs, usePrefs } from "../lib/prefs.ts";
 import { useText } from "../lib/queries.ts";
 import { segmentSentence, tokenInfo } from "../lib/segment.ts";
 import { pickVoice, type Reader } from "../lib/speech.ts";
+import { markRequest, tokenKey } from "../lib/vocab.ts";
+import { useMarkWord, useVocab } from "../lib/vocabQueries.ts";
 import { useReader } from "../lib/useReader.ts";
 import { useVoices } from "../lib/useVoices.ts";
 import { Tooltip, TOOLTIP_ID } from "./Tooltip.tsx";
@@ -24,6 +26,13 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
   const { german, loaded } = useVoices();
   const voice = pickVoice(german, prefs.voice);
   const speech = { rate: prefs.rate, voice };
+  const vocab = useVocab(token);
+  const { mark, unmark, error: markError } = useMarkWord(token);
+
+  const onMark = (token: Token, sentence: Sentence, status: VocabStatus | null) => {
+    if (status) mark.mutate(markRequest(token, sentence, status));
+    else unmark.mutate(tokenKey(token));
+  };
 
   return (
     <section className="read" role="tabpanel" aria-labelledby="tab-read">
@@ -67,6 +76,12 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
         </p>
       )}
 
+      {markError && !isUnauthorized(markError) && (
+        <p className="err" role="alert">
+          Não consegui salvar a marcação. Confira a conexão e tente de novo.
+        </p>
+      )}
+
       {text.isPending && textId && <p role="status">Carregando texto…</p>}
       {text.isError && !isUnauthorized(text.error) && (
         <div role="alert">
@@ -82,6 +97,8 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
           reader={reader}
           current={current}
           speech={speech}
+          vocab={vocab.byKey}
+          onMark={onMark}
         />
       )}
     </section>
@@ -100,9 +117,11 @@ interface TextViewProps {
   reader: Reader | null;
   current: number | null;
   speech: { rate: number; voice: SpeechSynthesisVoice | null };
+  vocab: Map<string, VocabWord>;
+  onMark: (token: Token, sentence: Sentence, status: VocabStatus | null) => void;
 }
 
-function TextView({ text, reader, current, speech }: TextViewProps) {
+function TextView({ text, reader, current, speech, vocab, onMark }: TextViewProps) {
   const { showTranslation } = usePrefs();
   const [tip, setTip] = useState<Tip | null>(null);
   const sentences = text.sentences.map((s) => s.de);
@@ -193,6 +212,7 @@ function TextView({ text, reader, current, speech }: TextViewProps) {
                 const ti = seg.index;
                 if (ti === undefined) return seg.text;
                 const active = tip?.sentence === si && tip.token === ti;
+                const status = seg.token ? vocab.get(tokenKey(seg.token))?.status : undefined;
                 const onKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
                   if (e.key !== "Enter" && e.key !== " ") return;
                   e.preventDefault();
@@ -201,7 +221,7 @@ function TextView({ text, reader, current, speech }: TextViewProps) {
                 return (
                   <span
                     key={k}
-                    className={`tk${active ? " on" : ""}`}
+                    className={`tk${status ? ` ${status}` : ""}${active ? " on" : ""}`}
                     tabIndex={0}
                     role="button"
                     aria-describedby={active ? TOOLTIP_ID : undefined}
@@ -232,6 +252,8 @@ function TextView({ text, reader, current, speech }: TextViewProps) {
           info={tokenInfo(tipToken, tipSentence.tokens)}
           anchor={tip.anchor}
           pinned={tip.pinned}
+          status={vocab.get(tokenKey(tipToken))?.status ?? null}
+          onMark={(status) => onMark(tipToken, tipSentence, status)}
         />
       )}
     </>

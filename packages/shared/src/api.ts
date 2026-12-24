@@ -106,6 +106,7 @@ export const API_ERRORS = [
   "invalid_request",
   "not_found",
   "question_limit",
+  "not_learning",
   "rate_limited",
   "ai_not_configured",
   "ai_unavailable",

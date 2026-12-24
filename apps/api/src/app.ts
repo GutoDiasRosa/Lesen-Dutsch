@@ -6,6 +6,7 @@ import { registerAuth, type Authenticate } from "./auth.ts";
 import type { Db } from "./db/client.ts";
 import { DEFAULT_AI_LIMITS, registerAiRoutes, type AiLimits } from "./routes/ai.ts";
 import { registerTextRoutes } from "./routes/texts.ts";
+import { registerVocabRoutes } from "./routes/vocab.ts";
 
 export interface AppOptions {
   authenticate: Authenticate;
@@ -41,6 +42,7 @@ export async function buildApp({
     registerAuth(secured, authenticate);
     secured.get("/me", async (request): Promise<Me> => ({ userId: request.userId }));
     registerTextRoutes(secured, { db });
+    registerVocabRoutes(secured, { db });
     await secured.register(async (aiScope) => registerAiRoutes(aiScope, { db, ai, limits }));
   });
 

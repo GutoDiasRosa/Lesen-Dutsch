@@ -10,6 +10,7 @@ const defaults = {
   showTranslation: false,
   textId: null,
   tab: "read",
+  hideContext: false,
 };
 
 describe("parsePrefs", () => {

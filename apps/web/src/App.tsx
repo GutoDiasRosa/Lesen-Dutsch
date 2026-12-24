@@ -1,12 +1,16 @@
-import type { TextList as TextListData } from "@lesen/shared";
+import { isDue, type TextList as TextListData } from "@lesen/shared";
 import { Generator } from "./components/Generator.tsx";
 import { ReadPane } from "./components/ReadPane.tsx";
+import { ReviewPane } from "./components/ReviewPane.tsx";
 import { TextList } from "./components/TextList.tsx";
 import { TokenScreen } from "./components/TokenScreen.tsx";
+import { VocabPane } from "./components/VocabPane.tsx";
+import { today } from "./lib/date.ts";
 import { setPrefs, usePrefs, type Tab } from "./lib/prefs.ts";
 import { useTexts } from "./lib/queries.ts";
 import { useToken } from "./lib/token.ts";
 import { useSlow } from "./lib/useSlow.ts";
+import { useVocab } from "./lib/vocabQueries.ts";
 
 export function App({ rejected }: { rejected: boolean }) {
   const token = useToken();
@@ -73,6 +77,8 @@ function Home({ token, texts }: { token: string; texts: ReturnType<typeof useTex
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "read", label: "Ler e ouvir" },
+  { id: "review", label: "Revisar" },
+  { id: "vocab", label: "Vocabulário" },
   { id: "texts", label: "Textos" },
 ];
 
@@ -80,6 +86,14 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
   const { tab, textId } = usePrefs();
   // O texto salvo pode ter sumido; nesse caso abre o mais recente.
   const openId = (data.items.find((t) => t.id === textId) ?? data.items[0])?.id;
+  const vocab = useVocab(token);
+  const date = today();
+  const counts: Record<Tab, number> = {
+    read: 0,
+    review: vocab.items.filter((w) => isDue(w, date)).length,
+    vocab: vocab.items.length,
+    texts: data.items.length,
+  };
 
   return (
     <main className="wrap">
@@ -93,15 +107,14 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
             onClick={() => setPrefs({ tab: t.id })}
           >
             {t.label}
-            {t.id === "texts" && <span className="count"> ({data.items.length})</span>}
+            {counts[t.id] > 0 && <span className="count"> ({counts[t.id]})</span>}
           </button>
         ))}
       </div>
-      {tab === "read" ? (
-        <ReadPane token={token} textId={openId} />
-      ) : (
-        <TextList items={data.items} openId={openId} />
-      )}
+      {tab === "read" && <ReadPane token={token} textId={openId} />}
+      {tab === "review" && <ReviewPane token={token} />}
+      {tab === "vocab" && <VocabPane token={token} />}
+      {tab === "texts" && <TextList items={data.items} openId={openId} />}
     </main>
   );
 }

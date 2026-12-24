@@ -48,18 +48,33 @@ export async function apiGet<T>(path: string, schema: z.ZodType<T>, options: Req
   return schema.parse(await res.json());
 }
 
+/** PUT, POST ou DELETE com corpo JSON. Sem schema, a resposta é ignorada (ex.: 204). */
+export async function apiSend<T>(
+  method: "POST" | "PUT" | "DELETE",
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T> | null,
+  options: RequestOptions,
+): Promise<T | undefined> {
+  const hasBody = body !== undefined;
+  const res = await fetch(baseUrl(options) + path, {
+    method,
+    headers: {
+      authorization: `Bearer ${options.token}`,
+      ...(hasBody ? { "content-type": "application/json" } : {}),
+    },
+    body: hasBody ? JSON.stringify(body) : undefined,
+    signal: options.signal,
+  });
+  if (!res.ok) throw await toApiError(res);
+  return schema ? schema.parse(await res.json()) : undefined;
+}
+
 export async function apiPost<T>(
   path: string,
   body: unknown,
   schema: z.ZodType<T>,
   options: RequestOptions,
 ) {
-  const res = await fetch(baseUrl(options) + path, {
-    method: "POST",
-    headers: { authorization: `Bearer ${options.token}`, "content-type": "application/json" },
-    body: JSON.stringify(body),
-    signal: options.signal,
-  });
-  if (!res.ok) throw await toApiError(res);
-  return schema.parse(await res.json());
+  return (await apiSend("POST", path, body, schema, options)) as T;
 }

@@ -14,6 +14,7 @@ import { aiErrorMessage } from "../lib/messages.ts";
 import { setPrefs, usePrefs } from "../lib/prefs.ts";
 import { textKey, textsKey } from "../lib/queries.ts";
 import { useSlow } from "../lib/useSlow.ts";
+import { today } from "../lib/date.ts";
 
 const LENGTH_LABELS: Record<TextLength, string> = {
   short: "Curto",
@@ -30,13 +31,6 @@ const TOPICS = [
   "Notícia leve",
   "Conversa no café",
 ];
-
-/** Data de hoje no fuso do navegador, no formato AAAA-MM-DD. */
-function today() {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 export function Generator({ token }: { token: string }) {
   const prefs = usePrefs();

@@ -105,17 +105,28 @@ precisam de Docker nem de chave da Anthropic.
 ## API
 
 Todas as rotas, menos `/health`, exigem `Authorization: Bearer <APP_TOKEN>`. Os formatos estão em
-`packages/shared/src/api.ts`.
+`packages/shared/src/api.ts` e `packages/shared/src/vocab.ts`.
 
-| Rota                | O que faz                                                               |
-| ------------------- | ----------------------------------------------------------------------- |
-| `GET /texts`        | Histórico, do mais novo ao mais antigo, com o de exemplo no fim         |
-| `GET /texts/:id`    | Texto completo com frases, tokens e perguntas                           |
-| `POST /ai/text`     | Gera e grava um texto: `{ level, length, topic?, today? }`              |
-| `POST /ai/question` | Gera e grava uma pergunta sobre um texto: `{ textId }`, até 3 por texto |
+| Rota                      | O que faz                                                                 |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `GET /texts`              | Histórico, do mais novo ao mais antigo, com o de exemplo no fim           |
+| `GET /texts/:id`          | Texto completo com frases, tokens e perguntas                             |
+| `POST /ai/text`           | Gera e grava um texto: `{ level, length, topic?, today? }`                |
+| `POST /ai/question`       | Gera e grava uma pergunta sobre um texto: `{ textId }`, até 3 por texto   |
+| `GET /vocab`              | Vocabulário marcado, com o progresso da revisão                           |
+| `PUT /vocab`              | Marca uma palavra: `{ lemma, gloss, note?, status, particle?, context? }` |
+| `DELETE /vocab/:key`      | Desmarca a palavra (chave em minúsculas, codificada na URL)               |
+| `POST /vocab/:key/review` | Avalia o card: `{ grade: "again" \| "hard" \| "easy", today }`            |
+| `POST /vocab/import`      | Junta um backup ao vocabulário; repetir o mesmo arquivo não muda nada     |
 
 Erros vêm como `{ "error": "<código>" }`. `429` traz `Retry-After` em segundos, `502` indica que a
-IA respondeu fora do formato duas vezes e `503` que a IA está sem chave ou fora do ar.
+IA respondeu fora do formato duas vezes e `503` que a IA está sem chave ou fora do ar. `409
+not_learning` recusa avaliar uma palavra que não está em "Estou aprendendo".
+
+Na aba Vocabulário, "Exportar backup" baixa um JSON que "Importar JSON" aceita de volta, assim como o
+vocabulário do protótipo (o valor de `deutsch-vocab-v1` no `localStorage` dele). Na importação vale,
+palavra por palavra, a versão alterada por último: um backup antigo não desfaz revisões mais novas.
+"Baixar CSV para Anki" exporta as palavras em aprendizado com o cabeçalho que o Anki reconhece.
 
 ## Deploy
 

@@ -164,12 +164,15 @@ palavra por palavra, a versão alterada por último: um backup antigo não desfa
 
 - [ ] Importar o repositório com Root Directory `apps/web` e o preset Vite.
 - [ ] Manter ativa a inclusão de arquivos fora do Root Directory, necessária para `packages/shared`.
+- [ ] Deixar os comandos de instalação e build no padrão: o `apps/web/vercel.json` instala o
+      monorepo inteiro pela raiz (`npm ci`), senão o npm traz só as dependências do site e o `tsc`
+      não existe no build.
 - [ ] Definir `VITE_API_URL`. O valor entra no build, então mudá-lo exige novo deploy.
 
 **4. Conferência final**
 
 - [ ] Pôr o endereço definitivo da Vercel em `WEB_ORIGINS` no Render.
-- [ ] Abrir o site, colar o token de produção e ver "Conectado ao servidor".
+- [ ] Abrir o site, colar o token de produção e ver o texto de exemplo "Ein Morgen in Berlin".
 
 Os endereços de preview da Vercel não estão no CORS, então só o domínio definitivo fala com a API. No
 plano gratuito, o Render hiberna após 15 minutos sem uso e leva cerca de um minuto para acordar.

@@ -16,7 +16,11 @@ const prefsSchema = z.object({
   showTranslation: z.boolean().catch(false),
   /** Texto aberto na aba de leitura. */
   textId: z.string().nullable().catch(null),
-  tab: z.enum(["read", "review", "vocab", "texts"]).catch("read"),
+  tab: z.enum(["read", "dict", "review", "vocab", "texts"]).catch("read"),
+  /** Ditado: "Aceitar sem trema". */
+  lenientUmlauts: z.boolean().catch(false),
+  /** Ditado: "Cobrar maiúsculas". */
+  caseSensitive: z.boolean().catch(false),
   /** Na revisão, só mostra a frase de contexto depois de virar o card. */
   hideContext: z.boolean().catch(false),
 });

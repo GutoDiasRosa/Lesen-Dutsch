@@ -725,3 +725,255 @@ label.btn:focus-within {
     transition: none !important;
   }
 }
+
+/* ---------- placar ---------- */
+.score {
+  display: flex;
+  gap: 24px;
+}
+
+/* ---------- compreensão ---------- */
+.quiz {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1.5px solid var(--line);
+  max-width: 72ch;
+}
+.quiz h2 {
+  font-size: 28px;
+}
+.qhead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.qcount {
+  font-size: 14px;
+  color: var(--mut);
+  margin: 0;
+}
+.qstatus {
+  font-size: 14px;
+  color: var(--mut);
+  min-height: 1.4em;
+  margin: 6px 0 10px;
+}
+.qstatus.err {
+  color: var(--bad);
+}
+.q {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.q .qt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.q .qt span {
+  flex: 1;
+}
+.q .qsp {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.q .qsp svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.q .qpt {
+  font-size: 14px;
+  color: var(--mut);
+  margin: 4px 0 0;
+}
+.q .qtog {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: var(--line);
+  border-radius: 99px;
+  margin-top: 6px;
+}
+.opts {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.opts button {
+  text-align: left;
+  font-weight: 500;
+  background: var(--bg);
+  border-color: var(--line);
+  padding: 10px 14px;
+  line-height: 1.4;
+  height: auto;
+}
+.opts button:not(:disabled):hover {
+  border-color: var(--ink);
+}
+.opts button.right {
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 600;
+  opacity: 1;
+}
+.opts button.wrong {
+  border-color: var(--bad);
+  color: var(--bad);
+  text-decoration: line-through;
+  opacity: 1;
+}
+.opts button:disabled {
+  cursor: default;
+}
+.exp {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.exp b {
+  display: block;
+  margin-bottom: 2px;
+}
+.exp b.ok {
+  color: var(--ok);
+}
+.exp b.err {
+  color: var(--bad);
+}
+
+/* ---------- ditado ---------- */
+.dict {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.stage {
+  background: var(--soft);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+}
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.bigplay {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--ink);
+  color: var(--bg);
+  border: 0;
+  display: grid;
+  place-items: center;
+}
+.bigplay svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+  margin-left: 4px;
+}
+.stage textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.stage textarea[readonly] {
+  border-color: var(--line);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.result {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+}
+.result h2,
+.summary h2 {
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+.words {
+  font-size: 18px;
+  line-height: 1.9;
+}
+.w.ok {
+  color: var(--ok);
+}
+.w.bad {
+  color: var(--bad);
+  text-decoration: line-through;
+}
+.w.miss {
+  color: var(--bad);
+  border-bottom: 2px dashed var(--bad);
+}
+.ans {
+  margin-top: 10px;
+  font-size: 18px;
+  line-height: 1.8;
+}
+.ans .trd {
+  display: block;
+  font-size: 15px;
+  color: var(--mut);
+}
+.legend {
+  font-size: 13px;
+  color: var(--mut);
+  margin: 8px 0 0;
+}
+.slist {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.slist li b {
+  margin-left: 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.slist b.ok {
+  color: var(--ok);
+}
+.slist b.err {
+  color: var(--bad);
+}

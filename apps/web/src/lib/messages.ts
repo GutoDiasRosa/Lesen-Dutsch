@@ -13,6 +13,8 @@ export function aiErrorMessage(error: unknown, what: "texto" | "pergunta" = "tex
       const wait = error.retryAfter ? ` Tente de novo em ${minutes(error.retryAfter)} min.` : "";
       return `Você chegou ao limite de ${plural} por hora.${wait}`;
     }
+    case "question_limit":
+      return "Este texto já tem as 3 perguntas. Gere um texto novo para mais perguntas.";
     case "ai_not_configured":
       return "O servidor está sem a chave da IA (ANTHROPIC_API_KEY). Peça para configurá-la.";
     case "ai_unavailable":

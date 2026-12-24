@@ -11,6 +11,8 @@ const defaults = {
   textId: null,
   tab: "read",
   hideContext: false,
+  lenientUmlauts: false,
+  caseSensitive: false,
 };
 
 describe("parsePrefs", () => {

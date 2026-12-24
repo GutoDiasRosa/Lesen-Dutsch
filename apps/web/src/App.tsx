@@ -1,4 +1,5 @@
 import { isDue, type TextList as TextListData } from "@lesen/shared";
+import { DictationPane } from "./components/DictationPane.tsx";
 import { Generator } from "./components/Generator.tsx";
 import { ReadPane } from "./components/ReadPane.tsx";
 import { ReviewPane } from "./components/ReviewPane.tsx";
@@ -10,6 +11,7 @@ import { setPrefs, usePrefs, type Tab } from "./lib/prefs.ts";
 import { useTexts } from "./lib/queries.ts";
 import { useToken } from "./lib/token.ts";
 import { useSlow } from "./lib/useSlow.ts";
+import { useStats } from "./lib/practiceQueries.ts";
 import { useVocab } from "./lib/vocabQueries.ts";
 
 export function App({ rejected }: { rejected: boolean }) {
@@ -29,12 +31,7 @@ export function App({ rejected }: { rejected: boolean }) {
               ver a tradução.
             </p>
           </div>
-          {token && texts.data && (
-            <div className="score">
-              <div className="big">{texts.data.generatedCount}</div>
-              <small>textos gerados</small>
-            </div>
-          )}
+          {token && texts.data && <Score token={token} generated={texts.data.generatedCount} />}
         </div>
       </header>
       {token ? (
@@ -45,6 +42,31 @@ export function App({ rejected }: { rejected: boolean }) {
         </main>
       )}
     </>
+  );
+}
+
+/** Placar do cabeçalho: ditado, perguntas e textos gerados. */
+function Score({ token, generated }: { token: string; generated: number }) {
+  const stats = useStats(token).data;
+  const accuracy = stats?.dictation.accuracy;
+  const questions = stats?.questions;
+  return (
+    <div className="score">
+      <div>
+        <div className="big">{accuracy == null ? "–" : `${accuracy}%`}</div>
+        <small>precisão no ditado</small>
+      </div>
+      <div>
+        <div className="big">
+          {questions?.answered ? `${questions.right}/${questions.answered}` : "–"}
+        </div>
+        <small>perguntas certas</small>
+      </div>
+      <div>
+        <div className="big">{generated}</div>
+        <small>textos gerados</small>
+      </div>
+    </div>
   );
 }
 
@@ -77,6 +99,7 @@ function Home({ token, texts }: { token: string; texts: ReturnType<typeof useTex
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "read", label: "Ler e ouvir" },
+  { id: "dict", label: "Ditado" },
   { id: "review", label: "Revisar" },
   { id: "vocab", label: "Vocabulário" },
   { id: "texts", label: "Textos" },
@@ -90,6 +113,7 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
   const date = today();
   const counts: Record<Tab, number> = {
     read: 0,
+    dict: 0,
     review: vocab.items.filter((w) => isDue(w, date)).length,
     vocab: vocab.items.length,
     texts: data.items.length,
@@ -112,6 +136,7 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
         ))}
       </div>
       {tab === "read" && <ReadPane token={token} textId={openId} />}
+      {tab === "dict" && <DictationPane token={token} textId={openId} />}
       {tab === "review" && <ReviewPane token={token} />}
       {tab === "vocab" && <VocabPane token={token} />}
       {tab === "texts" && <TextList items={data.items} openId={openId} />}

@@ -9,6 +9,7 @@ import { markRequest, tokenKey } from "../lib/vocab.ts";
 import { useMarkWord, useVocab } from "../lib/vocabQueries.ts";
 import { useReader } from "../lib/useReader.ts";
 import { useVoices } from "../lib/useVoices.ts";
+import { Quiz } from "./Quiz.tsx";
 import { Tooltip, TOOLTIP_ID } from "./Tooltip.tsx";
 
 const playIcon = (
@@ -100,6 +101,9 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
           vocab={vocab.byKey}
           onMark={onMark}
         />
+      )}
+      {text.data && (
+        <Quiz key={`quiz-${text.data.id}`} token={token} text={text.data} reader={reader} />
       )}
     </section>
   );

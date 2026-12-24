@@ -109,6 +109,7 @@ export const API_ERRORS = [
   "rate_limited",
   "ai_not_configured",
   "ai_unavailable",
+  "ai_rejected",
   "ai_refused",
   "ai_invalid_output",
 ] as const;

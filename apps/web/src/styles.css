@@ -111,6 +111,356 @@ input {
   font-weight: 600;
   color: var(--mut);
 }
+select {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  max-width: 100%;
+}
+
+/* ---------- cabeçalho ---------- */
+.band .in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: end;
+  justify-content: space-between;
+}
+.score {
+  text-align: right;
+}
+.score .big {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.05;
+  color: var(--gold);
+}
+.score small {
+  color: #bdbdbd;
+  font-size: 13px;
+}
+
+/* ---------- gerador ---------- */
+.gen {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.lbl {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--mut);
+}
+.gen .topic {
+  flex: 1 1 220px;
+}
+.gen .topic input {
+  width: 100%;
+}
+.seg {
+  display: flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.seg button {
+  border: 0;
+  border-radius: 0;
+  padding: 0 12px;
+  min-width: 44px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.chips button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: var(--line);
+  border-radius: 99px;
+}
+.gstatus {
+  font-size: 14px;
+  color: var(--mut);
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 1.4em;
+}
+.gstatus.err {
+  color: var(--bad);
+}
+
+/* ---------- abas e ferramentas ---------- */
+.wrap:has(.tabs) {
+  padding-top: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1.5px solid var(--line);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1.5px;
+}
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--gold);
+}
+.tabs .count {
+  font-weight: 400;
+  color: var(--mut);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.tools .rng {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.tools input[type="range"] {
+  accent-color: var(--ink);
+  min-height: 44px;
+  width: 130px;
+  padding: 0;
+  border: 0;
+}
+.chk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  min-height: 44px;
+}
+.chk input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: var(--ink);
+}
+
+/* Só para leitores de tela. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.voicehelp {
+  max-width: 72ch;
+  margin: -6px 0 14px;
+}
+
+/* ---------- leitura ---------- */
+.read h2 {
+  font-size: clamp(28px, 4vw, 40px);
+}
+.sub {
+  color: var(--mut);
+  margin: 6px 0 2px;
+}
+.meta {
+  font-size: 13px;
+  color: var(--mut);
+  margin: 0 0 18px;
+}
+.ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  align-items: center;
+}
+.text {
+  font-size: clamp(19px, 2.2vw, 22px);
+  line-height: 1.85;
+  max-width: 72ch;
+}
+.sent {
+  display: block;
+  padding: 8px 10px 8px 46px;
+  border-radius: 12px;
+  position: relative;
+  margin: 0 -10px;
+}
+.sent.now {
+  background: var(--soft);
+}
+.sent .sp {
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mut);
+}
+.sent .sp:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--line);
+}
+.sent .sp svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.tr {
+  display: block;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.tk {
+  cursor: pointer;
+  border-bottom: 1.5px dotted var(--mut);
+  border-radius: 3px;
+}
+.tk:hover,
+.tk.on {
+  background: var(--gold);
+  color: #111;
+  border-bottom-color: #111;
+}
+#tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  max-width: min(320px, calc(100vw - 16px));
+  background: var(--band);
+  color: var(--bandink);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 6px 24px #0004;
+}
+#tip.pin {
+  pointer-events: auto;
+}
+#tip b {
+  display: block;
+  color: var(--gold);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 17px;
+}
+#tip .lem {
+  color: #bdbdbd;
+  font-weight: 400;
+  font-size: 14px;
+}
+#tip i {
+  display: block;
+  font-style: normal;
+  color: #bdbdbd;
+  font-size: 13px;
+  margin-top: 4px;
+}
+#tip .hint {
+  display: block;
+  color: #9a9a9a;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.sample {
+  font-size: 13px;
+  color: var(--mut);
+  margin-top: 16px;
+}
+
+/* ---------- lista de textos ---------- */
+.texts {
+  max-width: 820px;
+}
+.texts h2 {
+  font-size: 28px;
+}
+.texts ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1.5px solid var(--line);
+}
+.texts li button {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 8px;
+  font-weight: 400;
+}
+.texts li button:hover,
+.texts li button.open {
+  background: var(--soft);
+}
+.texts .tl b {
+  display: block;
+  font-weight: 600;
+}
+.texts small {
+  display: block;
+  color: var(--mut);
+  font-size: 14px;
+}
+.texts .tm {
+  text-align: right;
+  font-size: 14px;
+  flex: none;
+}
+.texts .lvl {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

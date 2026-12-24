@@ -34,6 +34,10 @@ Node 24.
 
 4. Abra <http://localhost:5173> e cole o mesmo token.
 
+A leitura em voz alta usa as vozes do navegador. Sem uma voz alemã no aparelho, ela fica muda ou com
+sotaque, e o app avisa. No Windows, adicione uma em Configurações > Hora e idioma > Fala; Chrome e Edge
+também oferecem vozes alemãs online.
+
 | Serviço | Endereço no seu computador                                    |
 | ------- | ------------------------------------------------------------- |
 | web     | <http://localhost:5173>                                       |

@@ -1,5 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { AiInvalidOutputError, AiRefusedError, AiUnavailableError } from "./errors.ts";
+import {
+  AiInvalidOutputError,
+  AiRefusedError,
+  AiRejectedError,
+  AiUnavailableError,
+  isPermanentStatus,
+} from "./errors.ts";
 
 export interface CompletionRequest {
   system: string;
@@ -54,11 +60,11 @@ export function anthropicComplete({
         })
         .finalMessage();
     } catch (error) {
-      // O SDK já repete sozinho erros 429 e 5xx antes de chegar aqui.
       if (error instanceof Anthropic.APIError) {
-        throw new AiUnavailableError(`Anthropic respondeu ${error.status ?? "sem status"}`, {
-          cause: error,
-        });
+        const message = `Anthropic respondeu ${error.status ?? "sem status"}`;
+        throw isPermanentStatus(error.status)
+          ? new AiRejectedError(message, { cause: error })
+          : new AiUnavailableError(message, { cause: error });
       }
       throw error;
     }

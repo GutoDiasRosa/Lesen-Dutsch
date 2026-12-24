@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { extractText } from "./complete.ts";
-import { AiInvalidOutputError, AiRefusedError } from "./errors.ts";
+import { AiInvalidOutputError, AiRefusedError, isPermanentStatus } from "./errors.ts";
 
 type Message = Parameters<typeof extractText>[0];
 const text = (t: string) =>
@@ -28,5 +28,21 @@ describe("extractText", () => {
 
   it("trata resposta cortada como saída inválida", () => {
     expect(() => extractText(msg([text("{")], "max_tokens"))).toThrow(AiInvalidOutputError);
+  });
+});
+
+describe("isPermanentStatus", () => {
+  it("trata 400 (sem créditos), 401 e 403 como definitivos", () => {
+    expect([400, 401, 403, 404].map(isPermanentStatus)).toEqual([true, true, true, true]);
+  });
+
+  it("deixa limite, tempo esgotado, 5xx e rede como passageiros", () => {
+    expect([408, 429, 500, 529, undefined].map(isPermanentStatus)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });

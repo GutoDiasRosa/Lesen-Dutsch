@@ -6,6 +6,7 @@ import {
 } from "@lesen/shared";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { CompletionRequest } from "../ai/complete.ts";
+import { AiRejectedError, AiUnavailableError } from "../ai/errors.ts";
 import { buildApp } from "../app.ts";
 import { fixedTokenAuth, OWNER_ID } from "../auth.ts";
 import { ensureSampleText } from "../db/repo.ts";
@@ -51,7 +52,7 @@ const aiQuestion = {
 
 const { db, close } = await createTestDb(OWNER_ID, OTHER_ID);
 const requests: CompletionRequest[] = [];
-let replies: string[] = [];
+let replies: (string | Error)[] = [];
 
 const ownerAuth = fixedTokenAuth(token, OWNER_ID);
 const otherAuth = fixedTokenAuth(otherToken, OTHER_ID);
@@ -63,6 +64,7 @@ const app = await buildApp({
     requests.push(req);
     const reply = replies.shift();
     if (reply === undefined) throw new Error("a IA falsa ficou sem respostas");
+    if (reply instanceof Error) throw reply;
     return reply;
   },
   limits: { textsPerHour: 3, questionsPerHour: 5 },
@@ -267,5 +269,29 @@ describe("sem chave da Anthropic", () => {
     } finally {
       await noAi.close();
     }
+  });
+});
+
+describe("erros da Anthropic", () => {
+  const body = { level: "A2", length: "short" };
+
+  it("separa conta sem créditos (esperar não resolve) de falha passageira", async () => {
+    replies = [new AiRejectedError("Anthropic respondeu 400"), new AiUnavailableError("rede")];
+    const rejected = await app.inject({
+      method: "POST",
+      url: "/ai/text",
+      headers: auth,
+      payload: body,
+    });
+    expect(rejected.statusCode).toBe(503);
+    expect(rejected.json()).toEqual({ error: "ai_rejected" });
+
+    const unavailable = await app.inject({
+      method: "POST",
+      url: "/ai/text",
+      headers: auth,
+      payload: body,
+    });
+    expect(unavailable.json()).toEqual({ error: "ai_unavailable" });
   });
 });

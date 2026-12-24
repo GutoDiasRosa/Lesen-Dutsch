@@ -8,7 +8,12 @@ import {
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Complete } from "../ai/complete.ts";
-import { AiInvalidOutputError, AiRefusedError, AiUnavailableError } from "../ai/errors.ts";
+import {
+  AiInvalidOutputError,
+  AiRefusedError,
+  AiRejectedError,
+  AiUnavailableError,
+} from "../ai/errors.ts";
 import { generateQuestion, generateText } from "../ai/generate.ts";
 import type { Db } from "../db/client.ts";
 import {
@@ -63,6 +68,10 @@ export function registerAiRoutes(app: FastifyInstance, { db, ai, limits }: Deps)
       return send(reply, 502, { error: "ai_invalid_output" });
     }
     if (error instanceof AiRefusedError) return send(reply, 422, { error: "ai_refused" });
+    if (error instanceof AiRejectedError) {
+      request.log.error({ err: error }, "a Anthropic recusou o pedido; confira créditos e chave");
+      return send(reply, 503, { error: "ai_rejected" });
+    }
     if (error instanceof AiUnavailableError) {
       request.log.error({ err: error }, "não deu para falar com a Anthropic");
       return send(reply, 503, { error: "ai_unavailable" });

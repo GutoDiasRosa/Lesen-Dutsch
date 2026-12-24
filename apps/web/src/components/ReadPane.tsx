@@ -1,10 +1,19 @@
-import type { Sentence, TextDetail, Token, VocabStatus, VocabWord } from "@lesen/shared";
+import {
+  TTS_VOICES,
+  type Sentence,
+  type TextDetail,
+  type Token,
+  type VocabStatus,
+  type VocabWord,
+} from "@lesen/shared";
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { isUnauthorized } from "../lib/api.ts";
 import { RATE_MAX, RATE_MIN, setPrefs, usePrefs } from "../lib/prefs.ts";
 import { useText } from "../lib/queries.ts";
 import { segmentSentence, tokenInfo } from "../lib/segment.ts";
+import { cloudVoiceFor, cloudVoicePref } from "../lib/cloudSpeech.ts";
 import { pickVoice, type Reader } from "../lib/speech.ts";
+import { useTtsStatus } from "../lib/ttsStatus.ts";
 import { markRequest, tokenKey } from "../lib/vocab.ts";
 import { useMarkWord, useVocab } from "../lib/vocabQueries.ts";
 import { useReader } from "../lib/useReader.ts";
@@ -26,6 +35,8 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
   const { reader, current } = useReader();
   const { german, loaded } = useVoices();
   const voice = pickVoice(german, prefs.voice);
+  const ttsEnabled = useTtsStatus(token);
+  const cloudVoice = cloudVoiceFor(prefs.voice, ttsEnabled);
   const speech = { rate: prefs.rate, voice };
   const vocab = useVocab(token);
   const { mark, unmark, error: markError } = useMarkWord(token);
@@ -40,20 +51,30 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
       <div className="tools">
         <select
           aria-label="Voz"
-          value={voice?.voiceURI ?? ""}
-          disabled={!german.length}
+          value={cloudVoice ? cloudVoicePref(cloudVoice) : (voice?.voiceURI ?? "")}
+          disabled={!ttsEnabled && !german.length}
           // Só aqui a preferência muda: carregar a lista de vozes nunca a sobrescreve (bug 1).
           onChange={(e) => setPrefs({ voice: e.target.value })}
         >
-          {german.length ? (
-            german.map((v) => (
-              <option key={v.voiceURI} value={v.voiceURI}>
-                {v.name} ({v.lang})
-              </option>
-            ))
-          ) : (
-            <option value="">Voz padrão do sistema</option>
+          {ttsEnabled && (
+            <optgroup label="Voz do servidor (igual em todo aparelho)">
+              {TTS_VOICES.map((v) => (
+                <option key={v.id} value={cloudVoicePref(v.id)}>
+                  {v.label} ({v.gender === "female" ? "feminina" : "masculina"})
+                </option>
+              ))}
+            </optgroup>
           )}
+          {german.length > 0 && (
+            <optgroup label="Vozes deste aparelho">
+              {german.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {!ttsEnabled && !german.length && <option value="">Voz padrão do sistema</option>}
         </select>
         <label className="rng">
           Velocidade
@@ -69,7 +90,7 @@ export function ReadPane({ token, textId }: { token: string; textId: string | un
         </label>
         {!reader && <span className="note">Este navegador não lê em voz alta.</span>}
       </div>
-      {reader && loaded && !german.length && (
+      {reader && loaded && !german.length && !cloudVoice && (
         <p className="note voicehelp" role="note">
           Nenhuma voz alemã neste aparelho, então a leitura pode ficar muda ou com sotaque. No
           Windows, adicione uma em Configurações &gt; Hora e idioma &gt; Fala; no Chrome e no Edge

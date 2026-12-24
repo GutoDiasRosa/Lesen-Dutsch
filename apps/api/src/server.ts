@@ -5,6 +5,7 @@ import { createDb, ensureUser } from "./db/client.ts";
 import { runMigrations } from "./db/migrate.ts";
 import { ensureSampleText } from "./db/repo.ts";
 import { loadEnv } from "./env.ts";
+import { googleSynthesize } from "./tts/google.ts";
 
 const env = loadEnv();
 
@@ -22,10 +23,15 @@ const app = await buildApp({
     ? anthropicComplete({ apiKey: env.anthropicApiKey, model: env.anthropicModel })
     : null,
   limits: env.aiLimits,
+  tts: env.googleTts ? googleSynthesize(env.googleTts) : null,
+  ttsCharsPerHour: env.ttsCharsPerHour,
   logger: true,
 });
 if (!env.anthropicApiKey) {
   app.log.warn("ANTHROPIC_API_KEY vazia: as rotas de IA vão responder 503");
+}
+if (!env.googleTts) {
+  app.log.warn("sem credencial do Google: o app vai usar a voz de cada aparelho");
 }
 pool.on("error", (err) => app.log.error(err, "conexão ociosa com o banco caiu"));
 app.addHook("onClose", () => pool.end());

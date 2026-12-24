@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { DEFAULT_MODEL } from "./ai/complete.ts";
 import { DEFAULT_AI_LIMITS } from "./routes/ai.ts";
+import { DEFAULT_TTS_CHARS_PER_HOUR } from "./routes/tts.ts";
+import { parseServiceAccount, type GoogleAuth } from "./tts/google.ts";
 
 const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
@@ -30,6 +32,9 @@ const envSchema = z
     ANTHROPIC_MODEL: stringOr(DEFAULT_MODEL),
     AI_TEXTS_PER_HOUR: positiveIntOr(DEFAULT_AI_LIMITS.textsPerHour),
     AI_QUESTIONS_PER_HOUR: positiveIntOr(DEFAULT_AI_LIMITS.questionsPerHour),
+    GOOGLE_TTS_API_KEY: optionalString,
+    GOOGLE_TTS_CREDENTIALS: optionalString,
+    TTS_CHARS_PER_HOUR: positiveIntOr(DEFAULT_TTS_CHARS_PER_HOUR),
   })
   .transform((e) => ({
     port: e.PORT,
@@ -40,7 +45,19 @@ const envSchema = z
     anthropicApiKey: e.ANTHROPIC_API_KEY,
     anthropicModel: e.ANTHROPIC_MODEL,
     aiLimits: { textsPerHour: e.AI_TEXTS_PER_HOUR, questionsPerHour: e.AI_QUESTIONS_PER_HOUR },
+    googleTts: googleAuth(e.GOOGLE_TTS_API_KEY, e.GOOGLE_TTS_CREDENTIALS),
+    ttsCharsPerHour: e.TTS_CHARS_PER_HOUR,
   }));
+
+/** A conta de serviço vence a chave de API quando as duas estão preenchidas. */
+function googleAuth(
+  apiKey: string | undefined,
+  credentials: string | undefined,
+): GoogleAuth | null {
+  if (credentials) return { serviceAccount: parseServiceAccount(credentials) };
+  if (apiKey) return { apiKey };
+  return null;
+}
 
 export type Env = z.infer<typeof envSchema>;
 

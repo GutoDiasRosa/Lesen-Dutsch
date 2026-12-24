@@ -13,6 +13,7 @@ import { useTexts } from "./lib/queries.ts";
 import { useToken } from "./lib/token.ts";
 import { useSlow } from "./lib/useSlow.ts";
 import { useStats } from "./lib/practiceQueries.ts";
+import { useTtsStatus } from "./lib/ttsStatus.ts";
 import { useVocab } from "./lib/vocabQueries.ts";
 
 export function App({ rejected }: { rejected: boolean }) {
@@ -111,6 +112,7 @@ function Panes({ token, data }: { token: string; data: TextListData }) {
   // O texto salvo pode ter sumido; nesse caso abre o mais recente.
   const openId = (data.items.find((t) => t.id === textId) ?? data.items[0])?.id;
   const vocab = useVocab(token);
+  useTtsStatus(token); // avisa o motor de voz se o servidor tem voz
   const date = today();
   const counts: Record<Tab, number> = {
     read: 0,

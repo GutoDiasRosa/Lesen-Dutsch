@@ -114,6 +114,8 @@ export const API_ERRORS = [
   "ai_rejected",
   "ai_refused",
   "ai_invalid_output",
+  "tts_not_configured",
+  "tts_unavailable",
 ] as const;
 export const apiErrorSchema = z.object({
   error: z.enum(API_ERRORS),

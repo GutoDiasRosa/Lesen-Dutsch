@@ -7,6 +7,8 @@ import type { Db } from "./db/client.ts";
 import { DEFAULT_AI_LIMITS, registerAiRoutes, type AiLimits } from "./routes/ai.ts";
 import { registerPracticeRoutes } from "./routes/practice.ts";
 import { registerTextRoutes } from "./routes/texts.ts";
+import { DEFAULT_TTS_CHARS_PER_HOUR, registerTtsRoutes } from "./routes/tts.ts";
+import type { Synthesize } from "./tts/google.ts";
 import { registerVocabRoutes } from "./routes/vocab.ts";
 
 export interface AppOptions {
@@ -16,6 +18,9 @@ export interface AppOptions {
   /** Nulo quando não há chave da Anthropic: as rotas de IA respondem 503. */
   ai: Complete | null;
   limits?: AiLimits;
+  /** Nulo sem credencial do Google: o app usa a voz do aparelho. */
+  tts?: Synthesize | null;
+  ttsCharsPerHour?: number;
   logger?: boolean;
 }
 
@@ -25,6 +30,8 @@ export async function buildApp({
   db,
   ai,
   limits = DEFAULT_AI_LIMITS,
+  tts = null,
+  ttsCharsPerHour = DEFAULT_TTS_CHARS_PER_HOUR,
   logger = false,
 }: AppOptions) {
   const app = Fastify({ logger });
@@ -45,6 +52,7 @@ export async function buildApp({
     registerTextRoutes(secured, { db });
     registerVocabRoutes(secured, { db });
     registerPracticeRoutes(secured, { db });
+    registerTtsRoutes(secured, { db, tts, charsPerHour: ttsCharsPerHour });
     await secured.register(async (aiScope) => registerAiRoutes(aiScope, { db, ai, limits }));
   });
 

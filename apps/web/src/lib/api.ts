@@ -78,3 +78,15 @@ export async function apiPost<T>(
 ) {
   return (await apiSend("POST", path, body, schema, options)) as T;
 }
+
+/** POST que devolve um arquivo (ex.: o MP3 da voz) em vez de JSON. */
+export async function apiBlob(path: string, body: unknown, options: RequestOptions) {
+  const res = await fetch(baseUrl(options) + path, {
+    method: "POST",
+    headers: { authorization: `Bearer ${options.token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: options.signal,
+  });
+  if (!res.ok) throw await toApiError(res);
+  return res.blob();
+}

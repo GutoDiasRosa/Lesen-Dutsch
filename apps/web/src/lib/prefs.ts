@@ -10,7 +10,7 @@ const prefsSchema = z.object({
   level: levelSchema.catch("A2"),
   length: textLengthSchema.catch("medium"),
   topic: z.string().max(TOPIC_MAX_LENGTH).catch(""),
-  /** voiceURI escolhido no seletor; vazio = voz padrão. */
+  /** voiceURI do aparelho, "google:<voz>" para a voz do servidor; vazio = padrão. */
   voice: z.string().catch(""),
   rate: z.number().min(RATE_MIN).max(RATE_MAX).catch(0.9),
   showTranslation: z.boolean().catch(false),
@@ -47,6 +47,9 @@ try {
 } catch {
   // sem armazenamento disponível
 }
+
+/** Leitura fora do React (motor de voz). */
+export const getPrefs = () => prefs;
 
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch };

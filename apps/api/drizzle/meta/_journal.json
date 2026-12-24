@@ -15,6 +15,13 @@
       "when": 1798119725534,
       "tag": "0001_minor_bug",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798142459370,
+      "tag": "0002_tts_audio",
+      "breakpoints": true
     }
   ]
 }

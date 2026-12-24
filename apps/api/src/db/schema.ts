@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -134,4 +135,30 @@ export const dictationAttempts = pgTable(
     index("dictation_user_text_idx").on(t.userId, t.textId),
     check("dictation_accuracy_check", sql`${t.accuracy} BETWEEN 0 AND 100`),
   ],
+);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  // O pg devolve Buffer; o PGlite dos testes, Uint8Array.
+  fromDriver: (value) => Buffer.from(value),
+});
+
+/**
+ * Áudio gerado pelo Google, guardado pelo conteúdo: a mesma frase na mesma voz é gerada uma vez
+ * só, para qualquer texto. `user_id` diz quem pediu primeiro e serve ao limite por hora.
+ */
+export const ttsAudio = pgTable(
+  "tts_audio",
+  {
+    key: text().primaryKey(),
+    voice: text().notNull(),
+    text: text().notNull(),
+    audio: bytea().notNull(),
+    chars: integer().notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tts_audio_user_created_idx").on(t.userId, t.createdAt)],
 );

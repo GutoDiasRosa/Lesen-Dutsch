@@ -33,6 +33,31 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ ...base, AI_TEXTS_PER_HOUR: "0" })).toThrow(/AI_TEXTS_PER_HOUR/);
   });
 
+  it("deixa a voz do servidor desligada sem credencial do Google", () => {
+    const env = loadEnv({ ...base, GOOGLE_TTS_API_KEY: "", GOOGLE_TTS_CREDENTIALS: " " });
+    expect(env.googleTts).toBeNull();
+    expect(env.ttsCharsPerHour).toBe(20_000);
+  });
+
+  it("usa a chave de API, ou a conta de serviço quando as duas existem", () => {
+    expect(loadEnv({ ...base, GOOGLE_TTS_API_KEY: "chave" }).googleTts).toEqual({
+      apiKey: "chave",
+    });
+    const credentials = JSON.stringify({ client_email: "a@b.iam", private_key: "pem" });
+    const env = loadEnv({
+      ...base,
+      GOOGLE_TTS_API_KEY: "chave",
+      GOOGLE_TTS_CREDENTIALS: credentials,
+    });
+    expect(env.googleTts).toMatchObject({ serviceAccount: { client_email: "a@b.iam" } });
+  });
+
+  it("recusa credencial do Google malformada sem revelar o conteúdo", () => {
+    const bad = () => loadEnv({ ...base, GOOGLE_TTS_CREDENTIALS: '{"private_key":"segredo"}' });
+    expect(bad).toThrow(/GOOGLE_TTS_CREDENTIALS/);
+    expect(bad).not.toThrow(/segredo/);
+  });
+
   it("recusa token curto sem revelar o valor", () => {
     expect(() => loadEnv({ ...base, APP_TOKEN: "segredo" })).toThrow(/APP_TOKEN/);
     expect(() => loadEnv({ ...base, APP_TOKEN: "segredo" })).not.toThrow(/segredo/);

@@ -12,6 +12,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate-cli.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fastify/cors": "^11.4.3",
     "@lesen/shared": "^0.0.0",
     "drizzle-orm": "^0.45.4",
@@ -20,6 +21,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",

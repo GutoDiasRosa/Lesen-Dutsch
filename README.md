@@ -23,7 +23,9 @@ Node 24.
    cp apps/web/.env.example apps/web/.env
    ```
 
-2. Preencha `APP_TOKEN` em `apps/api/.env`. O próprio arquivo mostra como gerar um.
+2. Preencha `APP_TOKEN` em `apps/api/.env`. O próprio arquivo mostra como gerar um. Para gerar
+   textos e perguntas, preencha também `ANTHROPIC_API_KEY`; sem ela, o resto funciona e as rotas
+   de IA respondem 503.
 3. Suba tudo:
 
    ```sh
@@ -93,6 +95,24 @@ npm run typecheck
 npm run lint
 ```
 
+Os testes da API usam um Postgres em memória (PGlite) com as mesmas migrations, e uma IA falsa. Não
+precisam de Docker nem de chave da Anthropic.
+
+## API
+
+Todas as rotas, menos `/health`, exigem `Authorization: Bearer <APP_TOKEN>`. Os formatos estão em
+`packages/shared/src/api.ts`.
+
+| Rota                | O que faz                                                               |
+| ------------------- | ----------------------------------------------------------------------- |
+| `GET /texts`        | Histórico, do mais novo ao mais antigo, com o de exemplo no fim         |
+| `GET /texts/:id`    | Texto completo com frases, tokens e perguntas                           |
+| `POST /ai/text`     | Gera e grava um texto: `{ level, length, topic?, today? }`              |
+| `POST /ai/question` | Gera e grava uma pergunta sobre um texto: `{ textId }`, até 3 por texto |
+
+Erros vêm como `{ "error": "<código>" }`. `429` traz `Retry-After` em segundos, `502` indica que a
+IA respondeu fora do formato duas vezes e `503` que a IA está sem chave ou fora do ar.
+
 ## Deploy
 
 ### O que muda entre local e produção
@@ -103,6 +123,7 @@ npm run lint
 | `DATABASE_URL_DIRECT` | vazio                        | Neon, string _direta_                 | Render       |
 | `APP_TOKEN`           | um token de desenvolvimento  | outro token, só de produção           | Render       |
 | `WEB_ORIGINS`         | `http://localhost:5173`      | `https://seu-app.vercel.app`          | Render       |
+| `ANTHROPIC_API_KEY`   | uma chave de desenvolvimento | outra chave, só de produção           | Render       |
 | `PORT`                | `3001`                       | definida pelo Render                  | –            |
 | `VITE_API_URL`        | `http://localhost:3001`      | `https://sua-api.onrender.com`        | Vercel       |
 | Execução da API       | estágio `dev` do Dockerfile  | estágio `production` do mesmo arquivo | –            |
@@ -120,7 +141,8 @@ npm run lint
 - [ ] Conectar o repositório e escolher o runtime **Docker**.
 - [ ] Dockerfile Path: `apps/api/Dockerfile`. Docker Build Context: a raiz (`.`).
 - [ ] Health Check Path: `/health`.
-- [ ] Definir `DATABASE_URL`, `DATABASE_URL_DIRECT`, `APP_TOKEN` e `WEB_ORIGINS`.
+- [ ] Definir `DATABASE_URL`, `DATABASE_URL_DIRECT`, `APP_TOKEN`, `WEB_ORIGINS` e
+      `ANTHROPIC_API_KEY`.
 - [ ] Conferir se `https://sua-api.onrender.com/health` responde `{"status":"ok"}`.
 
 **3. Vercel**

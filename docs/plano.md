@@ -49,5 +49,7 @@ Para os bugs 2 a 5, um teste reproduz o problema antes da correção.
 - **Vocabulário:** chave `(user_id, lemma_key)`, em minúsculas; `marked_at` separado de `updated_at`.
 - **Outras tabelas:** `questions.user_id`, `dictation_attempts.id` e `.revealed`, `texts.is_sample`.
 - **Limites iniciais:** 10 textos e 30 perguntas por hora, configuráveis; tema de até 200 caracteres.
-- **IA:** `ANTHROPIC_MODEL`, com padrão `claude-opus-5-6`.
+- **IA:** `ANTHROPIC_MODEL`, com padrão `claude-opus-5-5`. Respostas em JSON pelas saídas
+  estruturadas da API, validadas com Zod e com uma nova tentativa. Recusas dos filtros de segurança
+  passam pelo `fallbacks: "default"` da própria API.
 - **Para depois da paridade:** fala, lacunas e mini-ditado, escrita com correção.

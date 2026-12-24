@@ -1,13 +1,16 @@
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import pg from "pg";
 import * as schema from "./schema.ts";
 
-export type Db = NodePgDatabase<typeof schema>;
+/** Independe do driver: o `pg` em produção e o PGlite nos testes. */
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 /** Driver padrão do Postgres: o mesmo código serve para o banco local e para o Neon. */
 export function createDb(url: string) {
   const pool = new pg.Pool({ connectionString: url, max: 5 });
-  return { db: drizzle(pool, { schema }) as Db, pool };
+  const db: Db = drizzle(pool, { schema });
+  return { db, pool };
 }
 
 export async function ensureUser(db: Db, id: string) {

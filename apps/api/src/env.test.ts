@@ -20,6 +20,19 @@ describe("loadEnv", () => {
     expect(env.webOrigins).toEqual(["https://a.app", "http://localhost:5173"]);
   });
 
+  it("deixa a IA desligada sem chave e usa os padrões", () => {
+    const env = loadEnv({ ...base, ANTHROPIC_API_KEY: " ", ANTHROPIC_MODEL: "" });
+    expect(env.anthropicApiKey).toBeUndefined();
+    expect(env.anthropicModel).toBe("claude-opus-5-5");
+    expect(env.aiLimits).toEqual({ textsPerHour: 10, questionsPerHour: 30 });
+  });
+
+  it("lê os limites de IA configurados", () => {
+    const env = loadEnv({ ...base, AI_TEXTS_PER_HOUR: "3", AI_QUESTIONS_PER_HOUR: "12" });
+    expect(env.aiLimits).toEqual({ textsPerHour: 3, questionsPerHour: 12 });
+    expect(() => loadEnv({ ...base, AI_TEXTS_PER_HOUR: "0" })).toThrow(/AI_TEXTS_PER_HOUR/);
+  });
+
   it("recusa token curto sem revelar o valor", () => {
     expect(() => loadEnv({ ...base, APP_TOKEN: "segredo" })).toThrow(/APP_TOKEN/);
     expect(() => loadEnv({ ...base, APP_TOKEN: "segredo" })).not.toThrow(/segredo/);

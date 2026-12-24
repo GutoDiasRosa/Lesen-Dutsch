@@ -8,6 +8,13 @@
       "when": 1798048455114,
       "tag": "0000_tan_baron_strucker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798119725534,
+      "tag": "0001_minor_bug",
+      "breakpoints": true
     }
   ]
 }

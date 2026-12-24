@@ -1,10 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { buildApp } from "./app.ts";
 import { fixedTokenAuth, OWNER_ID } from "./auth.ts";
+import { createTestDb } from "./test/db.ts";
 
 const token = "token-de-teste-bem-comprido";
 const origin = "https://lesen.example";
-const app = await buildApp({ authenticate: fixedTokenAuth(token), webOrigins: [origin] });
+const { db, close } = await createTestDb(OWNER_ID);
+const app = await buildApp({
+  authenticate: fixedTokenAuth(token),
+  webOrigins: [origin],
+  db,
+  ai: null,
+});
+afterAll(async () => {
+  await app.close();
+  await close();
+});
 
 describe("autenticação", () => {
   it("deixa /health público", async () => {

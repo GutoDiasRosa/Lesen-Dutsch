@@ -1,20 +1,36 @@
 import cors from "@fastify/cors";
 import type { Me } from "@lesen/shared";
 import Fastify from "fastify";
+import type { Complete } from "./ai/complete.ts";
 import { registerAuth, type Authenticate } from "./auth.ts";
+import type { Db } from "./db/client.ts";
+import { DEFAULT_AI_LIMITS, registerAiRoutes, type AiLimits } from "./routes/ai.ts";
+import { registerTextRoutes } from "./routes/texts.ts";
 
 export interface AppOptions {
   authenticate: Authenticate;
   webOrigins: string[];
+  db: Db;
+  /** Nulo quando não há chave da Anthropic: as rotas de IA respondem 503. */
+  ai: Complete | null;
+  limits?: AiLimits;
   logger?: boolean;
 }
 
-export async function buildApp({ authenticate, webOrigins, logger = false }: AppOptions) {
+export async function buildApp({
+  authenticate,
+  webOrigins,
+  db,
+  ai,
+  limits = DEFAULT_AI_LIMITS,
+  logger = false,
+}: AppOptions) {
   const app = Fastify({ logger });
 
   await app.register(cors, {
     origin: webOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    exposedHeaders: ["retry-after"],
   });
 
   // Não consulta o banco: o health check do Render manteria o Neon sempre acordado.
@@ -24,6 +40,8 @@ export async function buildApp({ authenticate, webOrigins, logger = false }: App
   await app.register(async (secured) => {
     registerAuth(secured, authenticate);
     secured.get("/me", async (request): Promise<Me> => ({ userId: request.userId }));
+    registerTextRoutes(secured, { db });
+    await secured.register(async (aiScope) => registerAiRoutes(aiScope, { db, ai, limits }));
   });
 
   return app;
